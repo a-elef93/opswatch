@@ -1,6 +1,6 @@
 from itertools import count
 
-from fastapi import FastAPI, status
+from fastapi import FastAPI, HTTPException, status
 
 from app.schemas import MonitorCreate
 
@@ -41,3 +41,16 @@ def create_monitor(monitor: MonitorCreate):
 @app.get("/monitors")
 def get_monitors():
     return list(monitors.values())
+
+# Retrieve a specific monitor by its ID.
+@app.get("/monitors/{monitor_id}")
+def get_monitor(monitor_id: int):
+    monitor = monitors.get(monitor_id)
+
+    if monitor is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Monitor not found"
+        )
+
+    return monitor
