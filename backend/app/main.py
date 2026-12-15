@@ -2,8 +2,7 @@ from itertools import count
 
 from fastapi import FastAPI, HTTPException, status
 
-from app.schemas import MonitorCreate, MonitorUpdate
-
+from app.schemas import MonitorCreate, MonitorUpdate, MonitorPatch
 
 # Initialize the FastAPI application and configure API metadata.
 app = FastAPI(
@@ -73,3 +72,26 @@ def update_monitor(monitor_id: int, monitor: MonitorUpdate):
     monitors[monitor_id] = updated_monitor
 
     return updated_monitor
+
+# Update only the provided fields of an existing monitor.
+@app.patch("/monitors/{monitor_id}")
+def patch_monitor(monitor_id: int, monitor: MonitorPatch):
+    existing_monitor = monitors.get(monitor_id)
+
+    if existing_monitor is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Monitor not found"
+        )
+
+    update_data = monitor.model_dump(exclude_unset=True)
+
+    if None in update_data.values():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Monitor fields cannot be null"
+        )
+
+    existing_monitor.update(update_data)
+
+    return existing_monitor

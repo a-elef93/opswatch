@@ -15,3 +15,11 @@ class MonitorUpdate(BaseModel):
     url: HttpUrl
     interval: int = Field(gt=0)
     enabled: bool
+
+
+# Validate fields provided for a partial monitor update.
+class MonitorPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    url: HttpUrl | None = None
+    interval: int | None = Field(default=None, gt=0)
+    enabled: bool | None = None
