@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from itertools import count
+
+from fastapi import FastAPI, status
+
+from app.schemas import MonitorCreate
 
 
 # Initialize the FastAPI application and configure API metadata.
@@ -8,8 +12,27 @@ app = FastAPI(
     version="0.1.0"
 )
 
+# Store monitors in memory using their IDs as dictionary keys.
+monitors: dict[int, dict] = {}
+
+# Generate unique sequential monitor IDs within this process.
+monitor_id_counter = count(start=1)
 
 # Check whether the API is running and responding to requests.
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+# Create a new monitor and store it in memory.
+@app.post("/monitors", status_code=status.HTTP_201_CREATED)
+def create_monitor(monitor: MonitorCreate):
+    monitor_id = next(monitor_id_counter)
+
+    new_monitor = {
+        "id": monitor_id,
+        **monitor.model_dump()
+    }
+
+    monitors[monitor_id] = new_monitor
+
+    return new_monitor
