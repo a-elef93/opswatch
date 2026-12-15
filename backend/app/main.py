@@ -2,7 +2,7 @@ from itertools import count
 
 from fastapi import FastAPI, HTTPException, status
 
-from app.schemas import MonitorCreate
+from app.schemas import MonitorCreate, MonitorUpdate
 
 
 # Initialize the FastAPI application and configure API metadata.
@@ -54,3 +54,22 @@ def get_monitor(monitor_id: int):
         )
 
     return monitor
+
+
+# Replace an existing monitor while preserving its original ID.
+@app.put("/monitors/{monitor_id}")
+def update_monitor(monitor_id: int, monitor: MonitorUpdate):
+    if monitor_id not in monitors:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Monitor not found"
+        )
+
+    updated_monitor = {
+        "id": monitor_id,
+        **monitor.model_dump()
+    }
+
+    monitors[monitor_id] = updated_monitor
+
+    return updated_monitor
