@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 
+
+# Initialize the FastAPI application and configure API metadata.
 app = FastAPI(
     title="OpsWatch",
     description="Infrastructure Monitoring & Incident Management",
@@ -7,6 +9,7 @@ app = FastAPI(
 )
 
 
+# Check whether the API is running and responding to requests.
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
