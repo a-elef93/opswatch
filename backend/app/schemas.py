@@ -23,3 +23,12 @@ class MonitorPatch(BaseModel):
     url: HttpUrl | None = None
     interval: int | None = Field(default=None, gt=0)
     enabled: bool | None = None
+
+
+# Define the monitor fields returned to API clients.
+class MonitorResponse(BaseModel):
+    id: int
+    name: str
+    url: HttpUrl
+    interval: int
+    enabled: bool

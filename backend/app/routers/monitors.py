@@ -2,7 +2,12 @@ from itertools import count
 
 from fastapi import APIRouter, HTTPException, status
 
-from app.schemas import MonitorCreate, MonitorUpdate, MonitorPatch
+from app.schemas import (
+    MonitorCreate,
+    MonitorUpdate,
+    MonitorPatch,
+    MonitorResponse
+)
 
 
 # Group all monitor-related endpoints under a common URL prefix.
@@ -20,7 +25,11 @@ monitor_id_counter = count(start=1)
 
 
 # Create a new monitor and store it in memory.
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    response_model=MonitorResponse
+)
 def create_monitor(monitor: MonitorCreate):
     monitor_id = next(monitor_id_counter)
 
@@ -35,13 +44,13 @@ def create_monitor(monitor: MonitorCreate):
 
 
 # Retrieve all monitors currently stored in memory.
-@router.get("")
+@router.get("", response_model=list[MonitorResponse])
 def get_monitors():
     return list(monitors.values())
 
 
 # Retrieve a specific monitor by its ID.
-@router.get("/{monitor_id}")
+@router.get("/{monitor_id}", response_model=MonitorResponse)
 def get_monitor(monitor_id: int):
     monitor = monitors.get(monitor_id)
 
@@ -55,7 +64,7 @@ def get_monitor(monitor_id: int):
 
 
 # Replace an existing monitor while preserving its original ID.
-@router.put("/{monitor_id}")
+@router.put("/{monitor_id}", response_model=MonitorResponse)
 def update_monitor(monitor_id: int, monitor: MonitorUpdate):
     if monitor_id not in monitors:
         raise HTTPException(
@@ -74,7 +83,7 @@ def update_monitor(monitor_id: int, monitor: MonitorUpdate):
 
 
 # Update only the provided fields of an existing monitor.
-@router.patch("/{monitor_id}")
+@router.patch("/{monitor_id}", response_model=MonitorResponse)
 def patch_monitor(monitor_id: int, monitor: MonitorPatch):
     existing_monitor = monitors.get(monitor_id)
 
