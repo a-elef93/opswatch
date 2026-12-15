@@ -95,3 +95,15 @@ def patch_monitor(monitor_id: int, monitor: MonitorPatch):
     existing_monitor.update(update_data)
 
     return existing_monitor
+
+
+# Delete an existing monitor by its ID.
+@app.delete("/monitors/{monitor_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_monitor(monitor_id: int):
+    if monitor_id not in monitors:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Monitor not found"
+        )
+
+    del monitors[monitor_id]
