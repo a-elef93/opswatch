@@ -36,3 +36,8 @@ def create_monitor(monitor: MonitorCreate):
     monitors[monitor_id] = new_monitor
 
     return new_monitor
+
+# Retrieve all monitors currently stored in memory.
+@app.get("/monitors")
+def get_monitors():
+    return list(monitors.values())
